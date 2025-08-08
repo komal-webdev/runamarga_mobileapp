@@ -1,0 +1,185 @@
+    package com.example.fintechapp.ui.screens
+
+    import OffersCarousel
+    import androidx.compose.animation.AnimatedVisibility
+    import androidx.compose.animation.core.LinearEasing
+    import androidx.compose.animation.core.RepeatMode
+    import androidx.compose.animation.core.animateFloat
+    import androidx.compose.animation.core.animateFloatAsState
+    import androidx.compose.animation.core.infiniteRepeatable
+    import androidx.compose.animation.core.rememberInfiniteTransition
+    import androidx.compose.animation.core.tween
+    import androidx.compose.foundation.Image
+    import androidx.compose.foundation.layout.*
+    import androidx.compose.foundation.rememberScrollState
+    import androidx.compose.foundation.shape.RoundedCornerShape
+    import androidx.compose.foundation.verticalScroll
+    import androidx.compose.material.icons.Icons
+    import androidx.compose.material.icons.filled.*
+    import androidx.compose.material3.*
+    import androidx.compose.runtime.*
+    import androidx.compose.ui.Alignment
+    import androidx.compose.ui.Modifier
+    import androidx.compose.ui.text.font.FontWeight
+    import androidx.compose.ui.unit.*
+    import androidx.compose.ui.zIndex
+    import com.example.fintechapp.R
+    import com.example.fintechapp.ui.components.BottomNavBar
+    import com.example.fintechapp.ui.components.dashboard.QuickActionItem
+    import com.example.fintechapp.ui.components.dashboard.QuickActions
+    import com.example.fintechapp.ui.components.dashboard.ServiceItem
+    import com.example.fintechapp.ui.components.dashboard.ServicesGrid
+    import com.example.fintechapp.ui.screens.dashboard.DashboardHeader
+    import com.example.fintechapp.ui.theme.DeepBlue
+    import kotlinx.coroutines.delay
+    import kotlinx.coroutines.launch
+    import androidx.navigation.NavController
+    import com.example.fintechapp.ui.components.AppFooter
+
+    import com.example.fintechapp.ui.screens.dashboard.ModernEMICalculatorSection
+    import com.example.fintechapp.ui.screens.dashboard.MonthlySpendingInsights
+    import com.example.fintechapp.ui.components.dashboard.BankCardHeader
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+
+     fun HomeScreen(
+        navController: NavController
+    ) {
+        var showLoginSheet by remember { mutableStateOf(false) }
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val scrollState = rememberScrollState()
+
+        if (showLoginSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showLoginSheet = false },
+                sheetState = sheetState,
+                containerColor = MaterialTheme.colorScheme.background
+            ) {
+                LoginSheetContent(onContinue = { showLoginSheet = false })
+            }
+        }
+
+        Scaffold(
+            bottomBar = {
+                BottomNavBar(navController = navController)
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .verticalScroll(scrollState)
+            ) {
+                // ✅ Now part of scrollable content
+                BankCardHeader(
+                    userName = "Prasanna",
+                    accountBalance = "₹ 1,23,456.00",
+                    bankName = "Runamarga"
+                )
+
+                Spacer(modifier = Modifier.height(16.dp)) // prevent overlap
+
+//                DashboardHeader(userName = "Prasanna")
+
+                QuickActions(
+                    actions = listOf(
+                        QuickActionItem("Send", Icons.Default.Send),
+                        QuickActionItem("Scan", Icons.Default.QrCode),
+                        QuickActionItem("History", Icons.Default.History)
+                    )
+                )
+
+                ServicesGrid(
+                    services = listOf(
+                        ServiceItem("Mobile Recharge", Icons.Default.PhoneAndroid),
+                        ServiceItem("Electricity", Icons.Default.Receipt),
+                        ServiceItem("Invest", Icons.Default.TrendingUp),
+                        ServiceItem("More", Icons.Default.MoreHoriz)
+                    )
+                )
+
+                ModernEMICalculatorSection()
+                OffersCarousel()
+                MonthlySpendingInsights()
+                Spacer(modifier = Modifier.height(20.dp))
+                AppFooter()
+                Spacer(modifier = Modifier.height(60.dp))
+            }
+        }
+    }
+
+
+    @Composable
+    fun LoginSheetContent(onContinue: () -> Unit) {
+        var phoneNumber by remember { mutableStateOf("") }
+        var showFields by remember { mutableStateOf(false) }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AnimatedVisibility(visible = showFields) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        imageVector = Icons.Default.Phone,
+                        contentDescription = "Phone Icon",
+                        tint = DeepBlue,
+                        modifier = Modifier.size(50.dp)
+                    )
+
+                    Text(
+                        text = "Login to Continue",
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(top = 16.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            AnimatedVisibility(visible = showFields) {
+                Column {
+                    Text(
+                        text = "Enter your phone number",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+
+                    OutlinedTextField(
+                        value = phoneNumber,
+                        onValueChange = { phoneNumber = it.take(10) },
+                        label = { Text("Mobile Number") },
+                        leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(60.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text(
+                        text = "By continuing, you agree to our Terms & Privacy Policy.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        lineHeight = 16.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Button(
+                        onClick = onContinue,
+                        enabled = phoneNumber.length == 10,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Continue")
+                    }
+                }
+            }
+        }
+    }

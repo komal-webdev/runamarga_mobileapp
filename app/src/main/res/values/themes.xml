@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.FintechApp" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- This prevents black flicker -->
+        <item name="android:windowBackground">@android:color/white</item> <!-- or splash bg -->
+    </style>
+</resources>

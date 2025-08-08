@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Your custom colors -->
+    <color name="deep_blue">#005A9C</color>
+    <color name="alice_blue">#F0F8FF</color>
+    <color name="pure_white">#FFFFFF</color>
+    <color name="pure_black">#000000</color>
+</resources>
